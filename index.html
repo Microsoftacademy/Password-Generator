@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro AI Password Generator</title>
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --primary: #4f46e5; /* Indigo/Blue */
+            --primary-hover: #4338ca;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-sub: #6b7280;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 450px;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-2px);
+        }
+
+        h2 {
+            color: var(--text-main);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        /* Password Display Section */
+        .password-box {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .password-display {
+            width: 100%;
+            padding: 1rem 3rem 1rem 1rem;
+            font-size: 1.2rem;
+            font-family: 'Courier New', monospace;
+            background: #f9fafb;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.3s;
+            font-weight: 600;
+        }
+
+        .password-display:focus {
+            border-color: var(--primary);
+        }
+
+        .copy-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 5px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(79, 70, 229, 0.1);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* Strength Meter */
+        .strength-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-sub);
+        }
+
+        .strength-bars {
+            display: flex;
+            gap: 4px;
+        }
+
+        .bar {
+            width: 40px;
+            height: 6px;
+            background: var(--border);
+            border-radius: 4px;
+            transition: background 0.3s ease;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .length-control {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .length-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+            accent-color: var(--primary);
+            height: 6px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .checkbox-wrapper:hover {
+            background: #f3f4f6;
+        }
+
+        input[type="checkbox"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .label-text {
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        /* Generate Button */
+        .generate-btn {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+        }
+
+        .generate-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 8px -1px rgba(79, 70, 229, 0.3);
+        }
+
+        .generate-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+            bottom: 40px;
+        }
+
+        /* Icons (using simple unicode/svg logic or chars) */
+        .icon {
+            font-style: normal;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Password Generator<span style="font-size:0.5em; color:var(--primary); vertical-align:super;">AI</span></h2>
+        
+        <div class="password-box">
+            <input type="text" id="passwordDisplay" class="password-display" readonly placeholder="Generating...">
+            <button class="copy-btn" id="copyBtn" title="Copy Password">
+                📋
+            </button>
+        </div>
+
+        <div class="strength-section">
+            <span id="strengthText">Weak</span>
+            <div class="strength-bars">
+                <div class="bar" id="bar1"></div>
+                <div class="bar" id="bar2"></div>
+                <div class="bar" id="bar3"></div>
+                <div class="bar" id="bar4"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="length-control">
+                <div class="length-header">
+                    <span>Password Length</span>
+                    <span id="lengthValue">12</span>
+                </div>
+                <input type="range" id="lengthRange" min="6" max="30" value="12">
+            </div>
+
+            <div class="options-grid">
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="uppercase" checked> 
+                    <span class="label-text">Uppercase (A-Z)</span>
+                </label>
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="lowercase" checked> 
+                    <span class="label-text">Lowercase (a-z)</span>
+                </label>
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="numbers" checked> 
+                    <span class="label-text">Numbers (0-9)</span>
+                </label>
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="symbols"> 
+                    <span class="label-text">Symbols (!@#$)</span>
+                </label>
+            </div>
+
+            <button class="generate-btn" id="generateBtn">Generate Password</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Copied to clipboard!</div>
+
+    <script>
+        // --- JAVASCRIPT LOGIC ---
+
+        const passwordDisplay = document.getElementById('passwordDisplay');
+        const lengthRange = document.getElementById('lengthRange');
+        const lengthValue = document.getElementById('lengthValue');
+        const uppercaseEl = document.getElementById('uppercase');
+        const lowercaseEl = document.getElementById('lowercase');
+        const numbersEl = document.getElementById('numbers');
+        const symbolsEl = document.getElementById('symbols');
+        const generateBtn = document.getElementById('generateBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const strengthText = document.getElementById('strengthText');
+        const bars = [
+            document.getElementById('bar1'),
+            document.getElementById('bar2'),
+            document.getElementById('bar3'),
+            document.getElementById('bar4')
+        ];
+        const toast = document.getElementById('toast');
+
+        // Character Sets
+        const upperChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const lowerChars = 'abcdefghijklmnopqrstuvwxyz';
+        const numberChars = '0123456789';
+        const symbolChars = '!@#$%^&*()_+~`|}{[]:;?><,./-=';
+
+        // Function to Generate Password
+        function generatePassword() {
+            let length = +lengthRange.value;
+            let hasUpper = uppercaseEl.checked;
+            let hasLower = lowercaseEl.checked;
+            let hasNumber = numbersEl.checked;
+            let hasSymbol = symbolsEl.checked;
+
+            // Error handling: If nothing checked, check lowercase by default
+            if (!hasUpper && !hasLower && !hasNumber && !hasSymbol) {
+                hasLower = true;
+                lowercaseEl.checked = true;
+            }
+
+            let allowedChars = '';
+            let password = '';
+
+            // Build the allowed pool
+            if (hasUpper) allowedChars += upperChars;
+            if (hasLower) allowedChars += lowerChars;
+            if (hasNumber) allowedChars += numberChars;
+            if (hasSymbol) allowedChars += symbolChars;
+
+            // Generate Password
+            for (let i = 0; i < length; i++) {
+                const randomIndex = Math.floor(Math.random() * allowedChars.length);
+                password += allowedChars[randomIndex];
+            }
+
+            // AI/Pro Logic: Ensure at least one of each selected type exists for better security
+            // (Only if length is sufficient)
+            let forcedChars = [];
+            if (hasUpper) forcedChars.push(upperChars[Math.floor(Math.random() * upperChars.length)]);
+            if (hasLower) forcedChars.push(lowerChars[Math.floor(Math.random() * lowerChars.length)]);
+            if (hasNumber) forcedChars.push(numberChars[Math.floor(Math.random() * numberChars.length)]);
+            if (hasSymbol) forcedChars.push(symbolChars[Math.floor(Math.random() * symbolChars.length)]);
+
+            // Replace start of password with forced chars to guarantee complexity
+            // then shuffle (simplified by just overwriting the start for this UI)
+            if (password.length >= forcedChars.length) {
+                let passArray = password.split('');
+                for (let i = 0; i < forcedChars.length; i++) {
+                    passArray[i] = forcedChars[i];
+                }
+                // Simple shuffle of the array to mix the forced chars
+                password = passArray.sort(() => Math.random() - 0.5).join('');
+            }
+
+            passwordDisplay.value = password;
+            calculateStrength(length, hasUpper, hasLower, hasNumber, hasSymbol);
+        }
+
+        // Strength Calculation Logic
+        function calculateStrength(length, upper, lower, num, sym) {
+            let strength = 0;
+            if (length > 8) strength += 1;
+            if (length > 12) strength += 1;
+            if (upper && lower) strength += 1;
+            if (num) strength += 1;
+            if (sym) strength += 1;
+
+            // Reset bars
+            bars.forEach(bar => bar.style.background = '#e5e7eb');
+
+            if (strength <= 2) {
+                strengthText.textContent = 'Weak';
+                strengthText.style.color = 'var(--danger)';
+                bars[0].style.background = 'var(--danger)';
+                bars[1].style.background = 'var(--danger)';
+            } else if (strength <= 4) {
+                strengthText.textContent = 'Medium';
+                strengthText.style.color = 'var(--warning)';
+                bars[0].style.background = 'var(--warning)';
+                bars[1].style.background = 'var(--warning)';
+                bars[2].style.background = 'var(--warning)';
+            } else {
+                strengthText.textContent = 'Strong';
+                strengthText.style.color = 'var(--success)';
+                bars.forEach(bar => bar.style.background = 'var(--success)');
+            }
+        }
+
+        // Update slider value display
+        lengthRange.addEventListener('input', (e) => {
+            lengthValue.innerText = e.target.value;
+            generatePassword();
+        });
+
+        // Copy to Clipboard
+        copyBtn.addEventListener('click', () => {
+            if (!passwordDisplay.value) return;
+            
+            navigator.clipboard.writeText(passwordDisplay.value);
+            showToast();
+        });
+
+        function showToast() {
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // Global Enter Key Support
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault(); // Prevent accidental form submission if put in form
+                generateBtn.click();
+                // Optional: Add visual press effect to button
+                generateBtn.style.transform = "scale(0.98)";
+                setTimeout(() => generateBtn.style.transform = "scale(1)", 100);
+            }
+        });
+
+        // Listeners for checkboxes to auto-regenerate (Optional "Pro" feel)
+        [uppercaseEl, lowercaseEl, numbersEl, symbolsEl].forEach(el => {
+            el.addEventListener('change', generatePassword);
+        });
+
+        generateBtn.addEventListener('click', generatePassword);
+
+        // Init
+        generatePassword();
+
+    </script>
+</body>
+</html>
